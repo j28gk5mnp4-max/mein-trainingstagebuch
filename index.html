@@ -1,429 +1,909 @@
+
+Ältere Nachrichten werden geladen…
+So, hi, also, wie kann ich jetzt weitermachen? Ich habe jetzt nur eine Frage an dich. Kannst du mir nicht diesen kompletten Code komplett fertig schicken für alles, was wir brauchen? Das bedeutet, ich tue einfach GitHub, markiere alles, lösche alles und du schickst mir einen komplett fertigen Code mit dem alles, was ich dir gesagt habe, was ich gerne für diese App hätte. Dann müssen wir diese einzelnen Schritte jetzt eigentlich nicht machen. Kannst mir Bescheid sagen, ob das geht? Wenn du das nicht kannst, dann machen wir das Schritt für Schritt weiter. Aber meinerseits ist es halt so, du musst mir nichts erklären, wie das alles funktioniert und so, was genau dieses Code macht, was es halt schließt, was es halt öffnet oder welchen Fehler auch immer. Sondern ich würde gerne von dir den Code haben. Ich habe dir ganz genau gesagt, was ich halt in diese App halt reinhaben will. Und dass du mir den kompletten Code fertig schickst. Sag mir Bescheid, wenn du das kannst. Wenn du das kannst, dann
+…
+Ja, das geht. Ich habe dir eine vollständige Ein-Datei-Version vorbereitet:
+
+Enthalten sind Gewicht mit automatischem Wochenschnitt, Monatskalender mit gespeicherten Trainingstagen, Monats- und Jahresübersichten, Liegestütze, Kniebeugen, Unterarmplank in Sekunden, eigene Übungen, Satzänderungen und automatische Gesamtsummen. Die bisherigen Speicher-Schlüssel sind beibehalten, damit vorhandene Einträge beim Austausch am selben GitHub-Pages-Link und auf demselben Gerät erhalten bleiben sollten.
+
+Öffne die Datei, kopiere den gesamten Inhalt und ersetze damit den Inhalt von index.html in GitHub. Den bisherigen Code erst löschen, wenn du die neue Datei geöffnet hast. Ich habe den Code nicht live in deiner App ausgeführt.
+
+
+trainingstagebuch-code.txt
+Dokument
+so und jetzt sage mir wie ich weiter damit verfahren soll? soll ich das alles kopieren und einfügen? wenn ja, dann sag mir wo und wie. danach will ich eine funktionsprüfung machen und dann im nächsten schritt, will ich diese app, falls die gut so ist, auf mein iphone laden. das sagst du mir aber später wie es funktioniert
+Denkt nach...
+
+
+
+
 <!doctype html>
 <html lang="de">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mein Trainingstagebuch</title>
-<style>
-body {
-font-family: Arial, sans-serif;
-background: #f1f5f9;
-color: #1e293b;
-margin: 0;
-padding: 24px;
-}
-
-main {
-max-width: 700px;
-margin: 0 auto;
-}
-
-h1 {
-color: #155e75;
-}
-
-.karte {
-background: white;
-padding: 20px;
-border-radius: 16px;
-box-shadow: 0 4px 14px #00000012;
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10231f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Trainingstagebuch">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Mein Trainingstagebuch</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1515;
+      --card: #132322;
+      --card-2: #192e2a;
+      --line: #29423c;
+      --text: #f2f7f4;
+      --muted: #a9bbb3;
+      --accent: #7be0b1;
+      --accent-dark: #1f7256;
+      --blue: #87c9ff;
+      --orange: #ffc276;
+      --danger: #ff8d8d;
+      --radius: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: max(18px, env(safe-area-inset-top)) 14px max(34px, env(safe-area-inset-bottom));
+      background: radial-gradient(ellipse at top, #18332d 0, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    button, input, select { font: inherit; }
+    button {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 14px;
+      color: var(--text);
+      background: #203732;
+      cursor: pointer;
+      min-height: 44px;
+    }
+    button:hover { border-color: var(--accent); }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    input, select {
+      color: var(--text);
+      background: #0d1917;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 12px;
+      min-height: 44px;
+      width: 100%;
+    }
+    input[type="date"] { max-width: 230px; }
+    input[type="number"] { font-variant-numeric: tabular-nums; }
+    .app-header, main { max-width: 980px; margin: 0 auto; }
+    .app-header { padding: 7px 3px 18px; }
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .brand-mark {
+      width: 48px; height: 48px; display: grid; place-items: center;
+      border-radius: 15px; background: linear-gradient(145deg, #7be0b1, #399b76);
+      color: #08251b; font-size: 25px; font-weight: 900;
+      box-shadow: 0 8px 24px #0005;
+    }
+    h1 { font-size: clamp(23px, 5vw, 32px); margin: 0; letter-spacing: -.5px; }
+    .subtitle { color: var(--muted); margin: 4px 0 0; font-size: 14px; }
+    .layout { display: grid; gap: 15px; }
+    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+    .card {
+      background: linear-gradient(160deg, #172a27, var(--card));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: clamp(16px, 3vw, 22px);
+      box-shadow: 0 12px 35px #0002;
+      min-width: 0;
+    }
+    .card h2 { font-size: 19px; margin: 0 0 15px; }
+    .section-note { margin: -7px 0 14px; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .date-bar, .calendar-toolbar, .weight-actions, .custom-form, .input-row {
+      display: flex; align-items: center; gap: 9px;
+    }
+    .date-bar { flex-wrap: wrap; }
+    .date-bar label { color: var(--muted); font-size: 14px; }
+    .calendar-toolbar { justify-content: space-between; margin-bottom: 12px; }
+    .calendar-toolbar strong { text-transform: capitalize; font-size: 18px; }
+    .nav-button { width: 44px; padding: 8px; font-size: 21px; }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+    .weekday { text-align: center; color: var(--muted); font-size: 11px; padding: 4px 0 7px; }
+    .calendar-day {
+      min-width: 0; min-height: 52px; padding: 5px 2px 4px;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      gap: 3px; border-radius: 12px; background: #10201d; border-color: transparent;
+    }
+    .calendar-day.outside { opacity: .42; }
+    .calendar-day.selected { background: #245641; border-color: var(--accent); }
+    .calendar-day.today .day-number { color: var(--accent); font-weight: 800; }
+    .day-number { font-size: 14px; }
+    .day-marks { display: flex; gap: 4px; min-height: 7px; }
+    .mark { width: 6px; height: 6px; display: inline-block; border-radius: 50%; }
+    .mark-training { background: var(--accent); }
+    .mark-weight { background: var(--blue); }
+    .legend { display: flex; gap: 14px; margin-top: 11px; color: var(--muted); font-size: 12px; flex-wrap: wrap; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .big-stat {
+      border: 1px solid var(--line); border-radius: 15px; padding: 14px;
+      background: #0e1c19; min-height: 74px;
+    }
+    .big-stat-label { display: block; color: var(--muted); font-size: 13px; margin-bottom: 5px; }
+    .big-stat-value { font-size: 24px; font-weight: 750; letter-spacing: -.3px; }
+    .small-muted { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
+    .weight-actions { align-items: stretch; margin-top: 10px; }
+    .weight-actions button { flex: 0 0 auto; }
+    .primary { background: var(--accent-dark); border-color: #4da984; font-weight: 700; }
+    .primary:hover { background: #278160; }
+    .accent-text { color: var(--accent); }
+    .weight-history { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 7px; }
+    .weight-history li { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 13px; padding: 7px 0; border-bottom: 1px solid #233b35; }
+    .exercise-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .exercise-card {
+      background: #0e1c19; border: 1px solid var(--line); border-radius: 16px;
+      padding: 15px; min-width: 0;
+    }
+    .exercise-card h3 { margin: 0 0 11px; font-size: 17px; }
+    .field-label { display: block; color: var(--muted); font-size: 12px; margin: 0 0 6px; }
+    .input-row input { min-width: 0; }
+    .input-row button { flex: 0 0 auto; }
+    .set-list { margin: 10px 0 5px; display: grid; gap: 7px; }
+    .empty-list { color: var(--muted); font-size: 13px; margin: 0; }
+    .set-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; }
+    .set-row-label { flex: 1 1 120px; }
+    .edit-button, .save-edit-button, .remove-button { min-height: 36px; padding: 7px 10px; font-size: 12px; }
+    .edit-input { width: 100px; min-height: 38px; padding: 7px 9px; }
+    .total-line {
+      color: var(--accent); background: #173b2c; border-radius: 10px;
+      padding: 9px 10px; margin-top: 10px; font-size: 13px; font-weight: 700;
+      line-height: 1.4; overflow-wrap: anywhere;
+    }
+    .training-save-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 15px; }
+    .status-message { min-height: 20px; color: var(--accent); font-size: 13px; margin: 0; }
+    .custom-form { align-items: end; flex-wrap: wrap; margin: 14px 0; }
+    .custom-form .form-field { flex: 1 1 150px; }
+    .custom-form button { flex: 0 0 auto; }
+    .custom-list { display: grid; gap: 12px; }
+    .custom-exercise-title-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .custom-exercise-title-row h3 { overflow-wrap: anywhere; }
+    .remove-button { color: #ffcaca; background: #3b2525; border-color: #694040; }
+    .summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+    .summary-card { background: #0e1c19; border: 1px solid var(--line); border-radius: 16px; padding: 15px; min-width: 0; }
+    .summary-card h3 { margin: 0 0 10px; font-size: 16px; text-transform: capitalize; }
+    .summary-metrics { color: var(--muted); font-size: 13px; display: grid; gap: 5px; margin-bottom: 11px; }
+    .summary-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+    .summary-list li { display: grid; grid-template-columns: 1fr; gap: 2px; padding: 8px 0; border-top: 1px solid #233b35; }
+    .summary-name { font-weight: 650; }
+    .summary-value { color: var(--muted); font-size: 13px; }
+    .empty-summary { color: var(--muted); font-size: 13px; margin: 0; }
+    .history-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    .history-list button { width: 100%; text-align: left; display: flex; justify-content: space-between; gap: 10px; }
+    .history-date { color: var(--muted); }
+    .footer-note { color: #849890; text-align: center; font-size: 12px; padding: 7px 0 0; }
+    @media (max-width: 700px) {
+      .two-col, .summary-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      body { padding-left: 10px; padding-right: 10px; }
+      .card { border-radius: 17px; padding: 15px; }
+      .exercise-grid { grid-template-columns: 1fr; }
+      .calendar-day { min-height: 46px; border-radius: 10px; }
+      .date-bar input[type="date"] { flex: 1 1 180px; }
+      .weight-actions { flex-direction: column; }
+      .weight-actions button { width: 100%; }
+      .custom-form { align-items: stretch; }
+      .custom-form button { width: 100%; }
+    }
+  </style>
 </head>
 <body>
-<main>
-<h1>Mein Trainingstagebuch</h1>
-<p>Dein persönlicher Überblick über Training und Gewicht.</p>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">↗</div>
+      <div>
+        <h1>Mein Trainingstagebuch</h1>
+        <p class="subtitle">Gewicht, Training und Fortschritt im Blick</p>
+      </div>
+    </div>
+  </header>
 
-<section class="karte">
-<h2>Eintrag hinzufügen</h2>
+  <main class="layout">
+    <section class="card">
+      <h2>Tag auswählen</h2>
+      <div class="date-bar">
+        <label for="selectedDate">Datum</label>
+        <input id="selectedDate" type="date">
+        <button id="todayButton" type="button">Heute</button>
+      </div>
+      <p class="small-muted" id="selectedDateLabel"></p>
+    </section>
 
-<label for="datum">Datum</label>
-<input type="date" id="datum">
+    <section class="card">
+      <div class="calendar-toolbar">
+        <button class="nav-button" id="previousMonth" type="button" aria-label="Vorheriger Monat">‹</button>
+        <strong id="calendarMonthLabel"></strong>
+        <button class="nav-button" id="nextMonth" type="button" aria-label="Nächster Monat">›</button>
+      </div>
+      <div id="calendarGrid" class="calendar-grid" aria-label="Monatskalender"></div>
+      <div class="legend">
+        <span><i class="mark mark-training"></i> Training gespeichert</span>
+        <span><i class="mark mark-weight"></i> Gewicht gespeichert</span>
+      </div>
+    </section>
 
-<label for="gewicht">Gewicht in kg</label>
-<input type="number" id="gewicht" step="0.1" placeholder="Zum Beispiel 87,5">
+    <div class="two-col">
+      <section class="card">
+        <h2>Gewicht</h2>
+        <label class="field-label" for="weightInput">Gewicht für den ausgewählten Tag (kg)</label>
+        <div class="weight-actions">
+          <input id="weightInput" type="number" inputmode="decimal" min="1" step="0.1" placeholder="z. B. 87,5">
+          <button class="primary" id="saveWeightButton" type="button">Gewicht speichern</button>
+        </div>
+        <p id="weightStatus" class="status-message" aria-live="polite"></p>
+        <div class="big-stat">
+          <span class="big-stat-label" id="weekRangeLabel">Wochendurchschnitt</span>
+          <span class="big-stat-value" id="weekAverage">–</span>
+          <p class="small-muted" id="weekCount"></p>
+        </div>
+        <h3 style="font-size:15px;margin:16px 0 5px">Letzte Gewichtseinträge</h3>
+        <ul id="weightHistory" class="weight-history"></ul>
+      </section>
 
-<button type="button" id="speichern">Eintrag speichern</button>
-</section>
-<section class="karte">
-<h2>Training für heute</h2>
-<p>Das Datum oben gilt auch für dieses Training.</p>
+      <section class="card">
+        <h2>Monats- und Jahresübersicht</h2>
+        <p class="section-note">Die Übersicht richtet sich nach dem Monat, der oben im Kalender angezeigt wird.</p>
+        <div class="summary-grid">
+          <div class="summary-card">
+            <h3 id="monthSummaryTitle">Monat</h3>
+            <div id="monthSummary"></div>
+          </div>
+          <div class="summary-card">
+            <h3 id="yearSummaryTitle">Jahr</h3>
+            <div id="yearSummary"></div>
+          </div>
+        </div>
+      </section>
+    </div>
 
-<h3>Liegestütze</h3>
-<label for="liegestuetze-wiederholungen">Wiederholungen in diesem Satz</label>
-<input type="number" id="liegestuetze-wiederholungen" min="1" step="1">
-<button type="button" id="liegestuetze-bestaetigen">Satz bestätigen</button>
-<p id="liegestuetze-satzliste">Noch kein Satz bestätigt.</p>
-<p id="liegestuetze-gesamt">Tagessumme: 0 Wiederholungen</p>
-<h3>Kniebeugen</h3>
-<label for="kniebeugen-wiederholungen">Wiederholungen in diesem Satz</label>
-<input type="number" id="kniebeugen-wiederholungen" min="1" step="1">
-<button type="button" id="kniebeugen-bestaetigen">Satz bestätigen</button>
-<p id="kniebeugen-satzliste">Noch kein Satz bestätigt.</p>
-<p id="kniebeugen-gesamt">Tagessumme: 0 Wiederholungen</p>
-<h3>Unterarmplank</h3>
-<label for="unterarmplank-sekunden">Dauer dieses Satzes (Sekunden)</label>
-<input type="number" id="unterarmplank-sekunden" min="1" step="1">
-<button type="button" id="unterarmplank-bestaetigen">Satz bestätigen</button>
-<p id="unterarmplank-satzliste">Noch kein Satz bestätigt.</p>
-<p id="unterarmplank-gesamt">Tagessumme: 0 Sekunden</p>
-  <div id="weitere-uebungen"></div>
-<button type="button" id="uebung-hinzufuegen">+ Eigene Übung hinzufügen</button>
-<button type="button" id="training-speichern">Training speichern</button>
-<ul id="trainingliste"></ul>
-</section>
-<section class="karte">
-<h2>Gespeicherte Gewichtseinträge</h2>
-<ul id="gewichtsliste"></ul>
-</section>
-<section class="karte">
-<h2>Wochendurchschnitt</h2>
-<p id="wochendurchschnitt">Wird berechnet ...</p>
-</section>
-</main>
+    <section class="card">
+      <h2>Training für den ausgewählten Tag</h2>
+      <p class="section-note">Jede Bestätigung zählt als ein Satz. Du kannst einzelne Sätze anschließend ändern.</p>
+      <div class="exercise-grid">
+        <article class="exercise-card">
+          <h3>Liegestütze</h3>
+          <label class="field-label" for="pushupsInput">Wiederholungen in diesem Satz</label>
+          <div class="input-row">
+            <input id="pushupsInput" type="number" inputmode="numeric" min="1" step="1" placeholder="z. B. 20">
+            <button class="primary" id="addPushupsButton" type="button">Satz bestätigen</button>
+          </div>
+          <div id="pushupsList" class="set-list"></div>
+          <div id="pushupsTotal" class="total-line"></div>
+        </article>
 
-<script>
-const datum = document.getElementById("datum");
-const jetzt = new Date();
-jetzt.setMinutes(jetzt.getMinutes() - jetzt.getTimezoneOffset());
-datum.value = jetzt.toISOString().slice(0, 10);
+        <article class="exercise-card">
+          <h3>Kniebeugen</h3>
+          <label class="field-label" for="squatsInput">Wiederholungen in diesem Satz</label>
+          <div class="input-row">
+            <input id="squatsInput" type="number" inputmode="numeric" min="1" step="1" placeholder="z. B. 25">
+            <button class="primary" id="addSquatsButton" type="button">Satz bestätigen</button>
+          </div>
+          <div id="squatsList" class="set-list"></div>
+          <div id="squatsTotal" class="total-line"></div>
+        </article>
 
-const gewicht = document.getElementById("gewicht");
-const speichern = document.getElementById("speichern");
-const gewichtsliste = document.getElementById("gewichtsliste");
-const wochendurchschnitt = document.getElementById("wochendurchschnitt");
-const liegestuetzeWiederholungen = document.getElementById("liegestuetze-wiederholungen");
-const liegestuetzeBestaetigen = document.getElementById("liegestuetze-bestaetigen");
-const liegestuetzeSatzliste = document.getElementById("liegestuetze-satzliste");
-  const liegestuetzeGesamt = document.getElementById("liegestuetze-gesamt");
-const kniebeugenWiederholungen = document.getElementById("kniebeugen-wiederholungen");
-const kniebeugenBestaetigen = document.getElementById("kniebeugen-bestaetigen");
-const kniebeugenSatzliste = document.getElementById("kniebeugen-satzliste");
-  const knieBeugenGesamt = document.getElementById("kniebeugen-gesamt");
-  const unterarmplankSekunden = document.getElementById("unterarmplank-sekunden");
-const unterarmplankBestaetigen = document.getElementById("unterarmplank-bestaetigen");
-const unterarmplankSatzliste = document.getElementById("unterarmplank-satzliste");
-const unterarmplankGesamt = document.getElementById("unterarmplank-gesamt");
-const unterarmplankSaetze = [];
-const liegestuetzeSaetze = [];
-const kniebeugenSaetze = [];
-const weitereUebungen = document.getElementById("weitere-uebungen");
-const uebungHinzufuegen = document.getElementById("uebung-hinzufuegen");
-const trainingSpeichern = document.getElementById("training-speichern");
-const trainingliste = document.getElementById("trainingliste");
- function saetzeAnzeigen(saetze, liste, gesamt, uebung, einheitText) {
-  const einheitAnzeige = einheitText || "Wiederholungen";
-liste.replaceChildren();
-  saetze.forEach(function (wert, index) {
-    const zeile = document.createElement("span");
-    const text = document.createElement("span");
-    text.textContent =
-   "Satz " + (index + 1) + ": " + wert + " " + einheitAnzeige + " ";
+        <article class="exercise-card">
+          <h3>Unterarmplank</h3>
+          <label class="field-label" for="plankInput">Dauer dieses Satzes (Sekunden)</label>
+          <div class="input-row">
+            <input id="plankInput" type="number" inputmode="numeric" min="1" step="1" placeholder="z. B. 45">
+            <button class="primary" id="addPlankButton" type="button">Satz bestätigen</button>
+          </div>
+          <div id="plankList" class="set-list"></div>
+          <div id="plankTotal" class="total-line"></div>
+        </article>
+      </div>
 
-    const aendern = document.createElement("button");
-    aendern.type = "button";
-    aendern.textContent = "Ändern";
+      <h3 style="font-size:16px;margin:22px 0 4px">Eigene Übung hinzufügen</h3>
+      <div class="custom-form">
+        <div class="form-field">
+          <label class="field-label" for="customName">Übungsname</label>
+          <input id="customName" type="text" maxlength="40" placeholder="z. B. Unterarmplank">
+        </div>
+        <div class="form-field">
+          <label class="field-label" for="customUnit">Einheit</label>
+          <select id="customUnit">
+            <option value="Wiederholungen">Wiederholungen</option>
+            <option value="Sekunden">Sekunden</option>
+          </select>
+        </div>
+        <button class="primary" id="addCustomExerciseButton" type="button">Übung hinzufügen</button>
+      </div>
+      <div id="customExercises" class="custom-list"></div>
 
-    aendern.addEventListener("click", function () {
-      const eingabe = document.createElement("input");
-      eingabe.type = "number";
-      eingabe.min = "1";
-      eingabe.step = "1";
-      eingabe.value = wert;
+      <div class="training-save-row">
+        <button class="primary" id="saveTrainingButton" type="button">Training speichern</button>
+        <p id="trainingStatus" class="status-message" aria-live="polite"></p>
+      </div>
+    </section>
 
-      const uebernehmen = document.createElement("button");
-      uebernehmen.type = "button";
-      uebernehmen.textContent = "Übernehmen";
+    <section class="card">
+      <h2>Gespeicherte Trainingstage</h2>
+      <p class="section-note">Wähle einen Eintrag aus, um diesen Tag wieder zu öffnen und anzupassen.</p>
+      <ul id="trainingHistory" class="history-list"></ul>
+    </section>
 
-      uebernehmen.addEventListener("click", function () {
-        const neuerWert = Number(eingabe.value);
+    <p class="footer-note">Deine Einträge werden lokal in diesem Browser auf diesem Gerät gespeichert.</p>
+  </main>
 
-        if (!Number.isInteger(neuerWert) || neuerWert <= 0) {
-          alert("Bitte gib eine gültige Anzahl Wiederholungen ein.");
-          return;
-        }
+  <script>
+    "use strict";
 
-        saetze[index] = neuerWert;
-       saetzeAnzeigen(saetze, liste, gesamt, uebung, einheitAnzeige);
-      });
+    const WEIGHT_KEY = "gewichtseintraege";
+    const TRAINING_KEY = "trainingseintraege";
+    const $ = (id) => document.getElementById(id);
 
-      zeile.replaceChildren(eingabe, uebernehmen);
-      eingabe.focus();
-    });
+    function readArray(key) {
+      try {
+        const value = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(value) ? value : [];
+      } catch (error) {
+        return [];
+      }
+    }
 
-    zeile.append(text, aendern);
-    liste.appendChild(zeile);
-    liste.appendChild(document.createElement("br"));
-  });
+    function localISO(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return y + "-" + m + "-" + d;
+    }
 
-  const summe = saetze.reduce(function (gesamtwert, wert) {
-    return gesamtwert + wert;
-  }, 0);
+    function parseISO(value) {
+      const parts = String(value || "").split("-").map(Number);
+      if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return new Date();
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
 
-  let gesamtwertText = summe + " " + einheitAnzeige;
-
-if (einheitAnzeige === "Sekunden") {
-  const minuten = Math.floor(summe / 60);
-  const restSekunden = summe % 60;
-  gesamtwertText +=
-    " (" + minuten + ":" + String(restSekunden).padStart(2, "0") + " min)";
-}
-
-const satzWort = saetze.length === 1 ? "Satz" : "Sätze";
-gesamt.textContent =
-  uebung + ": " + saetze.length + " " + satzWort + " – " + gesamtwertText;
-}
-  liegestuetzeBestaetigen.addEventListener("click", function () {
-  const wert = Number(liegestuetzeWiederholungen.value);
-  if (!Number.isInteger(wert) || wert <= 0) {
-    alert("Bitte gib eine gültige Anzahl Wiederholungen ein.");
-    return;
-  }
-  liegestuetzeSaetze.push(wert);
-  saetzeAnzeigen(liegestuetzeSaetze, liegestuetzeSatzliste, liegestuetzeGesamt, "Liegestütze");
-  liegestuetzeWiederholungen.value = "";
-});
-
-kniebeugenBestaetigen.addEventListener("click", function () {
-  const wert = Number(kniebeugenWiederholungen.value);
-  if (!Number.isInteger(wert) || wert <= 0) {
-    alert("Bitte gib eine gültige Anzahl Wiederholungen ein.");
-    return;
-  }
-  kniebeugenSaetze.push(wert);
-  saetzeAnzeigen(kniebeugenSaetze, knieBeugenSatzliste, knieBeugenGesamt, "Kniebeugen");
-  knieBeugenWiederholungen.value = "";
-});
-unterarmplankBestaetigen.addEventListener("click", function () {
-  const wert = Number(unterarmplankSekunden.value);
-
-  if (!Number.isInteger(wert) || wert <= 0) {
-    alert("Bitte gib eine gültige Anzahl Sekunden ein.");
-    return;
-  }
-
-  unterarmplankSaetze.push(wert);
-  saetzeAnzeigen(
-    unterarmplankSaetze,
-    unterarmplankSatzliste,
-    unterarmplankGesamt,
-    "Unterarmplank",
-    "Sekunden"
-  );
-  unterarmplankSekunden.value = "";
-});
-  uebungHinzufuegen.addEventListener("click", function () {
-const block = document.createElement("div");
-block.className = "eigene-uebung";
-
-block.innerHTML = `
-<h3>Eigene Übung</h3>
-<label>Übung</label>
-<input type="text" class="uebung-name" placeholder="z. B. Unterarmplank">
-<label>Wert für diesen Satz</label>
-<input type="number" class="uebung-wert" min="1" step="1">
-<label>Einheit</label>
-<select class="uebung-einheit">
-<option value="Wiederholungen">Wiederholungen</option>
-<option value="Sekunden">Sekunden</option>
-</select>
-<button type="button" class="uebung-bestaetigen">Satz bestätigen</button>
-<p class="uebung-satzliste">Noch kein Satz bestätigt.</p>
-<p class="uebung-gesamt">Tagessumme: 0</p>`;
-block.uebungsWerte = [];
-
-const wertInput = block.querySelector(".uebung-wert");
-const einheit = block.querySelector(".uebung-einheit");
-const bestaetigen = block.querySelector(".uebung-bestaetigen");
-const satzliste = block.querySelector(".uebung-satzliste");
-const gesamt = block.querySelector(".uebung-gesamt");
-bestaetigen.addEventListener("click", function () {
-  const wert = Number(wertInput.value);
-  if (!Number.isInteger(wert) || wert <= 0) {
-    alert("Bitte gib einen gültigen Wert ein.");
-    return;
-  }
-
-  block.uebungsWerte.push(wert);
-  saetzeAnzeigen(
-  block.uebungsWerte,
-  satzliste,
-  gesamt,
-  block.querySelector(".uebung-name").value || "Eigene Übung",
-  einheit.value
-);
-  wertInput.value = "";
-});
-
-weitereUebungen.appendChild(block);
-});
-function trainingEintraegeAnzeigen() {
-const trainingEintraege = JSON.parse(localStorage.getItem("trainingseintraege") || "[]");
-trainingliste.innerHTML = "";
-
-trainingEintraege.slice().reverse().forEach(function(eintrag) {
-const li = document.createElement("li");
-const uebungenText = eintrag.uebungen.map(function(uebung) {
-const satzText = Array.isArray(uebung.werte)
-  ? uebung.werte.map(function (wert, index) {
-      return (index + 1) + ". Satz: " + wert + " " + uebung.einheit;
-    }).join(", ")
-  : uebung.saetze + " Sätze x " + uebung.wert + " " + uebung.einheit;
-return uebung.name + ": " + satzText;
-}).join("; ");
-
-li.textContent = new Date(eintrag.datum + "T00:00:00").toLocaleDateString("de-DE") + " - " + uebungenText;
-trainingliste.appendChild(li);
-});
-}
-
-trainingEintraegeAnzeigen();
-trainingSpeichern.addEventListener("click", function () {
-const uebungen = [];
-let fehler = false;
-
-if (liegestuetzeSaetze.length > 0) {
-  uebungen.push({
-    name: "Liegestütze",
-    saetze: liegestuetzeSaetze.length,
-    werte: liegestuetzeSaetze.slice(),
-    einheit: "Wiederholungen"
-  });
-}
-
-if (kniebeugenSaetze.length > 0) {
-  uebungen.push({
-    name: "Kniebeugen",
-    saetze: kniebeugenSaetze.length,
-    werte: kniebeugenSaetze.slice(),
-    einheit: "Wiederholungen"
-  });
-}
-if (unterarmplankSaetze.length > 0) {
-  uebungen.push({
-    name: "Unterarmplank",
-    saetze: unterarmplankSaetze.length,
-    werte: unterarmplankSaetze.slice(),
-    einheit: "Sekunden"
-  });
-}
-document.querySelectorAll(".eigene-uebung").forEach(function (block) {
-  const name = block.querySelector(".uebung-name").value.trim();
-  const wertInput = block.querySelector(".uebung-wert").value;
-  const einheit = block.querySelector(".uebung-einheit").value;
-  const werte = block.uebungsWerte || [];
-
-  if (name || wertInput !== "" || werte.length > 0) {
-    if (!name || werte.length === 0 || wertInput !== "") {
-      fehler = true;
-    } else {
-      uebungen.push({
-        name: name,
-        saetze: werte.length,
-        werte: werte.slice(),
-        einheit: einheit
+    function displayDate(value, options) {
+      return parseISO(value).toLocaleDateString("de-DE", options || {
+        day: "2-digit", month: "2-digit", year: "numeric"
       });
     }
-  }
-});
-if (fehler) {
-alert("Bitte fülle bei jeder begonnenen Übung alle Felder mit gültigen Werten aus.");
-return;
-}
 
-if (uebungen.length === 0) {
-alert("Bitte gib mindestens eine Übung ein.");
-return;
-}
+    function parseNumber(value) {
+      return Number(String(value).trim().replace(",", "."));
+    }
 
-const gespeicherteTrainings = JSON.parse(localStorage.getItem("trainingseintraege") || "[]");
-gespeicherteTrainings.push({
-datum: datum.value,
-uebungen: uebungen
-});
-localStorage.setItem("trainingseintraege", JSON.stringify(gespeicherteTrainings));
+    function normalizeName(value) {
+      return String(value || "").trim().toLocaleLowerCase("de-DE").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
 
-trainingEintraegeAnzeigen();
+    function normalizeExercise(raw) {
+      const name = String(raw && raw.name ? raw.name : "Übung").trim();
+      const unit = String(raw && raw.einheit ? raw.einheit : (normalizeName(name) === "unterarmplank" ? "Sekunden" : "Wiederholungen"));
+      let values = [];
+      if (raw && Array.isArray(raw.werte)) {
+        values = raw.werte.map(Number).filter((value) => Number.isFinite(value) && value > 0);
+      } else if (raw && raw.wert !== undefined) {
+        const value = Number(raw.wert);
+        if (Number.isFinite(value) && value > 0) values = [value];
+      }
+      return { name, einheit: unit, werte: values, saetze: values.length || Number(raw && raw.saetze) || 0 };
+    }
 
-liegestuetzeSaetze.length = 0;
-liegestuetzeWiederholungen.value = "";
-liegestuetzeSatzliste.textContent = "Noch kein Satz bestätigt.";
-kniebeugenSaetze.length = 0;
-kniebeugenWiederholungen.value = "";
-kniebeugenSatzliste.textContent = "Noch kein Satz bestätigt.";
-  liegestuetzeGesamt.textContent = "Tagessumme: 0 Wiederholungen";
-knieBeugenGesamt.textContent = "Tagessumme: 0 Wiederholungen";
-unterarmplankSaetze.length = 0;
-unterarmplankSekunden.value = "";
-unterarmplankSatzliste.textContent = "Noch kein Satz bestätigt.";
-unterarmplankGesamt.textContent = "Tagessumme: 0 Sekunden";
-document.querySelectorAll(".eigene-uebung").forEach(function (block) {
-block.remove();
-});
+    function normalizeTrainingEntry(raw) {
+      const datum = String(raw && (raw.datum || raw.date) ? (raw.datum || raw.date) : "");
+      const uebungen = raw && Array.isArray(raw.uebungen) ? raw.uebungen.map(normalizeExercise) : [];
+      return { datum, uebungen };
+    }
 
-alert("Training wurde auf diesem Gerät gespeichert.");
-});
-function eintraegeAnzeigen() {
-const eintraege = JSON.parse(localStorage.getItem("gewichtseintraege") || "[]");
-gewichtsliste.innerHTML = "";
+    let weightEntries = readArray(WEIGHT_KEY).map((entry) => {
+      const datum = String(entry && (entry.datum || entry.date) ? (entry.datum || entry.date) : "");
+      const gewicht = parseNumber(entry && (entry.gewicht !== undefined ? entry.gewicht : entry.weight));
+      return { datum, gewicht };
+    }).filter((entry) => entry.datum && Number.isFinite(entry.gewicht) && entry.gewicht > 0);
 
-eintraege.slice().reverse().forEach(function(eintrag) {
-const li = document.createElement("li");
-li.textContent = new Date(eintrag.datum + "T00:00:00").toLocaleDateString("de-DE") + " - " + eintrag.gewicht.toFixed(1) + " kg";
-gewichtsliste.appendChild(li);
-});
-}
-function wochenDurchschnittBerechnen() {
-const eintraege = JSON.parse(localStorage.getItem("gewichtseintraege") || "[]");
-const heute = new Date();
-const tageSeitMontag = (heute.getDay() + 6) % 7;
-const montag = new Date(heute);
-montag.setDate(heute.getDate() - tageSeitMontag);
-montag.setHours(0, 0, 0, 0);
+    let trainingEntries = readArray(TRAINING_KEY).map(normalizeTrainingEntry).filter((entry) => entry.datum);
 
-const naechsterMontag = new Date(montag);
-naechsterMontag.setDate(montag.getDate() + 7);
+    const state = {
+      pushups: [],
+      squats: [],
+      plank: [],
+      custom: []
+    };
 
-const tage = {};
-eintraege.forEach(function(eintrag) {
-const eintragsDatum = new Date(eintrag.datum + "T00:00:00");
-if (eintragsDatum >= montag && eintragsDatum < naechsterMontag) {
-tage[eintrag.datum] = eintrag.gewicht;
-}
-});
+    let selectedDate = localISO(new Date());
+    let viewMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 
-const gewichte = Object.values(tage);
-if (gewichte.length === 0) {
-wochendurchschnitt.textContent = "Diese Woche noch keine Einträge.";
-return;
-}
+    function exerciseValuesForDate(date) {
+      const merged = new Map();
+      trainingEntries.filter((entry) => entry.datum === date).forEach((entry) => {
+        entry.uebungen.forEach((raw) => {
+          const exercise = normalizeExercise(raw);
+          const key = normalizeName(exercise.name) + "|" + exercise.einheit;
+          if (!merged.has(key)) merged.set(key, { name: exercise.name, einheit: exercise.einheit, werte: [] });
+          merged.get(key).werte.push(...exercise.werte);
+        });
+      });
+      return Array.from(merged.values());
+    }
 
-const summe = gewichte.reduce(function(gesamt, gewicht) {
-return gesamt + gewicht;
-}, 0);
+    function setValues(target, values) {
+      target.splice(0, target.length, ...values);
+    }
 
-const durchschnitt = (summe / gewichte.length).toFixed(1).replace(".", ",");
-const wort = gewichte.length === 1 ? "Wiegetag" : "Wiegetage";
-wochendurchschnitt.textContent = "Ø " + durchschnitt + " kg aus " + gewichte.length + " " + wort;
-}
-eintraegeAnzeigen();
-wochenDurchschnittBerechnen();
-speichern.addEventListener("click", function () {
-const wert = Number(gewicht.value.replace(",", "."));
+    function formatQuantity(total, unit) {
+      if (unit === "Sekunden") {
+        const minutes = Math.floor(total / 60);
+        const seconds = total % 60;
+        return total + " Sekunden (" + minutes + ":" + String(seconds).padStart(2, "0") + " min)";
+      }
+      return total + " " + unit;
+    }
 
-if (!datum.value || !gewicht.value || !Number.isFinite(wert) || wert <= 0) {
-alert("Bitte Datum und ein gültiges Gewicht eingeben.");
-return;
-}
+    function renderSetList(values, listElement, totalElement, name, unit) {
+      listElement.replaceChildren();
+      if (values.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty-list";
+        empty.textContent = "Noch kein Satz bestätigt.";
+        listElement.appendChild(empty);
+      } else {
+        values.forEach((value, index) => {
+          const row = document.createElement("div");
+          row.className = "set-row";
+          const label = document.createElement("span");
+          label.className = "set-row-label";
+          label.textContent = "Satz " + (index + 1) + ": " + value + " " + unit;
+          const editButton = document.createElement("button");
+          editButton.type = "button";
+          editButton.className = "edit-button";
+          editButton.textContent = "Ändern";
+          editButton.addEventListener("click", () => {
+            const input = document.createElement("input");
+            input.type = "number";
+            input.inputMode = "numeric";
+            input.min = "1";
+            input.step = "1";
+            input.value = String(values[index]);
+            input.className = "edit-input";
+            const saveButton = document.createElement("button");
+            saveButton.type = "button";
+            saveButton.className = "save-edit-button primary";
+            saveButton.textContent = "Übernehmen";
+            saveButton.addEventListener("click", () => {
+              const updated = Number(input.value);
+              if (!Number.isInteger(updated) || updated <= 0) {
+                alert("Bitte gib eine gültige Zahl größer als 0 ein.");
+                return;
+              }
+              values[index] = updated;
+              renderSetList(values, listElement, totalElement, name, unit);
+            });
+            row.replaceChildren(input, saveButton);
+            input.focus();
+          });
+          row.append(label, editButton);
+          listElement.appendChild(row);
+        });
+      }
+      const sum = values.reduce((total, value) => total + Number(value), 0);
+      const word = values.length === 1 ? "Satz" : "Sätze";
+      totalElement.textContent = name + ": " + values.length + " " + word + " – Gesamt " + formatQuantity(sum, unit);
+    }
 
-const eintraege = JSON.parse(localStorage.getItem("gewichtseintraege") || "[]");
-eintraege.push({ datum: datum.value, gewicht: wert });
-localStorage.setItem("gewichtseintraege", JSON.stringify(eintraege));
-eintraegeAnzeigen();
-wochenDurchschnittBerechnen();
-alert("Gewichtseintrag wurde auf diesem Gerät gespeichert.");
-gewicht.value = "";
-});</script>
+    function renderFixedExercises() {
+      renderSetList(state.pushups, $("pushupsList"), $("pushupsTotal"), "Liegestütze", "Wiederholungen");
+      renderSetList(state.squats, $("squatsList"), $("squatsTotal"), "Kniebeugen", "Wiederholungen");
+      renderSetList(state.plank, $("plankList"), $("plankTotal"), "Unterarmplank", "Sekunden");
+    }
+
+    function renderCustomExercises() {
+      const root = $("customExercises");
+      root.replaceChildren();
+      state.custom.forEach((exercise, exerciseIndex) => {
+        const card = document.createElement("article");
+        card.className = "exercise-card";
+        const titleRow = document.createElement("div");
+        titleRow.className = "custom-exercise-title-row";
+        const title = document.createElement("h3");
+        title.textContent = exercise.name;
+        const removeButton = document.createElement("button");
+        removeButton.type = "button";
+        removeButton.className = "remove-button";
+        removeButton.textContent = "Entfernen";
+        removeButton.addEventListener("click", () => {
+          state.custom.splice(exerciseIndex, 1);
+          renderCustomExercises();
+        });
+        titleRow.append(title, removeButton);
+        const label = document.createElement("label");
+        label.className = "field-label";
+        label.textContent = "Wert für diesen Satz (" + exercise.einheit + ")";
+        const row = document.createElement("div");
+        row.className = "input-row";
+        const input = document.createElement("input");
+        input.type = "number";
+        input.inputMode = "numeric";
+        input.min = "1";
+        input.step = "1";
+        input.placeholder = exercise.einheit === "Sekunden" ? "z. B. 45" : "z. B. 12";
+        const addButton = document.createElement("button");
+        addButton.type = "button";
+        addButton.className = "primary";
+        addButton.textContent = "Satz bestätigen";
+        row.append(input, addButton);
+        const list = document.createElement("div");
+        list.className = "set-list";
+        const total = document.createElement("div");
+        total.className = "total-line";
+        addButton.addEventListener("click", () => addSet(exercise.werte, input, list, total, exercise.name, exercise.einheit));
+        input.addEventListener("keydown", (event) => {
+          if (event.key === "Enter") addSet(exercise.werte, input, list, total, exercise.name, exercise.einheit);
+        });
+        card.append(titleRow, label, row, list, total);
+        root.appendChild(card);
+        renderSetList(exercise.werte, list, total, exercise.name, exercise.einheit);
+      });
+    }
+
+    function addSet(values, input, list, total, name, unit) {
+      const value = Number(input.value);
+      if (!Number.isInteger(value) || value <= 0) {
+        alert("Bitte gib eine gültige Zahl größer als 0 ein.");
+        input.focus();
+        return;
+      }
+      values.push(value);
+      input.value = "";
+      renderSetList(values, list, total, name, unit);
+      input.focus();
+    }
+
+    function findExercise(exercises, expectedName) {
+      const expected = normalizeName(expectedName);
+      return exercises.find((exercise) => normalizeName(exercise.name) === expected);
+    }
+
+    function loadSelectedDate() {
+      selectedDate = $("selectedDate").value || localISO(new Date());
+      $("selectedDateLabel").textContent = displayDate(selectedDate, { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
+      const weight = [...weightEntries].reverse().find((entry) => entry.datum === selectedDate);
+      $("weightInput").value = weight ? String(weight.gewicht).replace(".", ",") : "";
+
+      const savedExercises = exerciseValuesForDate(selectedDate);
+      setValues(state.pushups, (findExercise(savedExercises, "Liegestütze") || { werte: [] }).werte);
+      setValues(state.squats, (findExercise(savedExercises, "Kniebeugen") || { werte: [] }).werte);
+      setValues(state.plank, (findExercise(savedExercises, "Unterarmplank") || { werte: [] }).werte);
+      state.custom = savedExercises.filter((exercise) => {
+        const name = normalizeName(exercise.name);
+        return name !== normalizeName("Liegestütze") && name !== normalizeName("Kniebeugen") && name !== normalizeName("Unterarmplank");
+      }).map((exercise) => ({ name: exercise.name, einheit: exercise.einheit, werte: [...exercise.werte] }));
+      renderFixedExercises();
+      renderCustomExercises();
+      $("trainingStatus").textContent = "";
+      $("weightStatus").textContent = "";
+      renderWeekAverage();
+      renderWeightHistory();
+    }
+
+    function saveWeight() {
+      const weight = parseNumber($("weightInput").value);
+      if (!Number.isFinite(weight) || weight <= 0) {
+        alert("Bitte gib ein gültiges Gewicht ein.");
+        $("weightInput").focus();
+        return;
+      }
+      weightEntries = weightEntries.filter((entry) => entry.datum !== selectedDate);
+      weightEntries.push({ datum: selectedDate, gewicht: weight });
+      weightEntries.sort((a, b) => a.datum.localeCompare(b.datum));
+      localStorage.setItem(WEIGHT_KEY, JSON.stringify(weightEntries));
+      $("weightInput").value = String(weight).replace(".", ",");
+      $("weightStatus").textContent = "Gewicht für " + displayDate(selectedDate) + " gespeichert.";
+      renderCalendar();
+      renderWeekAverage();
+      renderWeightHistory();
+      renderSummaries();
+    }
+
+    function mondayOf(date) {
+      const copy = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      const offset = (copy.getDay() + 6) % 7;
+      copy.setDate(copy.getDate() - offset);
+      return copy;
+    }
+
+    function renderWeekAverage() {
+      const selected = parseISO(selectedDate);
+      const monday = mondayOf(selected);
+      const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
+      const start = localISO(monday);
+      const end = localISO(sunday);
+      const rows = weightEntries.filter((entry) => entry.datum >= start && entry.datum <= end);
+      $("weekRangeLabel").textContent = "Wochendurchschnitt · " + displayDate(start) + "–" + displayDate(end);
+      if (rows.length === 0) {
+        $("weekAverage").textContent = "–";
+        $("weekCount").textContent = "Noch keine Gewichtseinträge in dieser Woche.";
+        return;
+      }
+      const average = rows.reduce((sum, entry) => sum + entry.gewicht, 0) / rows.length;
+      $("weekAverage").textContent = average.toFixed(1).replace(".", ",") + " kg";
+      $("weekCount").textContent = rows.length + (rows.length === 1 ? " Gewichtseintrag" : " Gewichtseinträge") + " von Montag bis Sonntag.";
+    }
+
+    function renderWeightHistory() {
+      const list = $("weightHistory");
+      list.replaceChildren();
+      const rows = [...weightEntries].sort((a, b) => b.datum.localeCompare(a.datum)).slice(0, 7);
+      if (rows.length === 0) {
+        const empty = document.createElement("li");
+        empty.textContent = "Noch keine Gewichtseinträge gespeichert.";
+        list.appendChild(empty);
+        return;
+      }
+      rows.forEach((entry) => {
+        const item = document.createElement("li");
+        const date = document.createElement("span");
+        date.textContent = displayDate(entry.datum);
+        const value = document.createElement("strong");
+        value.textContent = entry.gewicht.toFixed(1).replace(".", ",") + " kg";
+        item.append(date, value);
+        list.appendChild(item);
+      });
+    }
+
+    function saveTraining() {
+      const exercises = [];
+      if (state.pushups.length) exercises.push({ name: "Liegestütze", saetze: state.pushups.length, werte: [...state.pushups], einheit: "Wiederholungen" });
+      if (state.squats.length) exercises.push({ name: "Kniebeugen", saetze: state.squats.length, werte: [...state.squats], einheit: "Wiederholungen" });
+      if (state.plank.length) exercises.push({ name: "Unterarmplank", saetze: state.plank.length, werte: [...state.plank], einheit: "Sekunden" });
+      state.custom.forEach((exercise) => {
+        if (exercise.werte.length) exercises.push({ name: exercise.name, saetze: exercise.werte.length, werte: [...exercise.werte], einheit: exercise.einheit });
+      });
+      if (exercises.length === 0) {
+        alert("Bitte bestätige mindestens einen Satz, bevor du das Training speicherst.");
+        return;
+      }
+      trainingEntries = trainingEntries.filter((entry) => entry.datum !== selectedDate);
+      trainingEntries.push({ datum: selectedDate, uebungen: exercises });
+      trainingEntries.sort((a, b) => a.datum.localeCompare(b.datum));
+      localStorage.setItem(TRAINING_KEY, JSON.stringify(trainingEntries));
+      $("trainingStatus").textContent = "Training für " + displayDate(selectedDate) + " gespeichert.";
+      renderCalendar();
+      renderSummaries();
+      renderTrainingHistory();
+    }
+
+    function addCustomExercise() {
+      const name = $("customName").value.trim();
+      if (!name) {
+        alert("Bitte gib zuerst einen Übungsnamen ein.");
+        $("customName").focus();
+        return;
+      }
+      const existing = state.custom.find((exercise) => normalizeName(exercise.name) === normalizeName(name));
+      if (existing) {
+        alert("Diese eigene Übung gibt es für diesen Tag bereits.");
+        return;
+      }
+      state.custom.push({ name, einheit: $("customUnit").value, werte: [] });
+      $("customName").value = "";
+      renderCustomExercises();
+    }
+
+    function renderCalendar() {
+      const grid = $("calendarGrid");
+      grid.replaceChildren();
+      const monthName = viewMonth.toLocaleDateString("de-DE", { month: "long", year: "numeric" });
+      $("calendarMonthLabel").textContent = monthName;
+      const weekdays = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+      weekdays.forEach((day) => {
+        const label = document.createElement("div");
+        label.className = "weekday";
+        label.textContent = day;
+        grid.appendChild(label);
+      });
+      const first = new Date(viewMonth.getFullYear(), viewMonth.getMonth(), 1);
+      const offset = (first.getDay() + 6) % 7;
+      const gridStart = new Date(first.getFullYear(), first.getMonth(), 1 - offset);
+      const trainingDates = new Set(trainingEntries.filter((entry) => entry.uebungen.length > 0).map((entry) => entry.datum));
+      const weightDates = new Set(weightEntries.map((entry) => entry.datum));
+      const today = localISO(new Date());
+
+      for (let i = 0; i < 42; i++) {
+        const date = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
+        const iso = localISO(date);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "calendar-day";
+        if (date.getMonth() !== viewMonth.getMonth()) button.classList.add("outside");
+        if (iso === selectedDate) button.classList.add("selected");
+        if (iso === today) button.classList.add("today");
+        button.setAttribute("aria-label", displayDate(iso, { day: "numeric", month: "long", year: "numeric" }));
+        const number = document.createElement("span");
+        number.className = "day-number";
+        number.textContent = String(date.getDate());
+        const marks = document.createElement("span");
+        marks.className = "day-marks";
+        const hasTraining = trainingDates.has(iso);
+        const hasWeight = weightDates.has(iso);
+        if (hasTraining) {
+          const mark = document.createElement("i");
+          mark.className = "mark mark-training";
+          mark.title = "Training gespeichert";
+          marks.appendChild(mark);
+        }
+        if (hasWeight) {
+          const mark = document.createElement("i");
+          mark.className = "mark mark-weight";
+          mark.title = "Gewicht gespeichert";
+          marks.appendChild(mark);
+        }
+        button.title = [hasTraining ? "Training" : "", hasWeight ? "Gewicht" : ""].filter(Boolean).join(" und ") || displayDate(iso);
+        button.append(number, marks);
+        button.addEventListener("click", () => {
+          selectedDate = iso;
+          $("selectedDate").value = iso;
+          viewMonth = new Date(date.getFullYear(), date.getMonth(), 1);
+          loadSelectedDate();
+          renderCalendar();
+          renderSummaries();
+        });
+        grid.appendChild(button);
+      }
+    }
+
+    function averageWeight(entries) {
+      if (!entries.length) return "Kein Gewicht eingetragen";
+      const average = entries.reduce((sum, entry) => sum + entry.gewicht, 0) / entries.length;
+      return average.toFixed(1).replace(".", ",") + " kg aus " + entries.length + (entries.length === 1 ? " Eintrag" : " Einträgen");
+    }
+
+    function aggregateExercises(entries, dateMatches) {
+      const map = new Map();
+      entries.filter((entry) => dateMatches(entry.datum)).forEach((entry) => {
+        entry.uebungen.forEach((raw) => {
+          const exercise = normalizeExercise(raw);
+          const key = normalizeName(exercise.name) + "|" + exercise.einheit;
+          if (!map.has(key)) map.set(key, { name: exercise.name, unit: exercise.einheit, sets: 0, sum: 0 });
+          const row = map.get(key);
+          row.sets += exercise.werte.length || exercise.saetze || 0;
+          row.sum += exercise.werte.reduce((total, value) => total + value, 0);
+        });
+      });
+      return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name, "de"));
+    }
+
+    function renderSummary(container, entries, dateMatches, weightMatches) {
+      container.replaceChildren();
+      const relevant = entries.filter((entry) => dateMatches(entry.datum) && entry.uebungen.length > 0);
+      const days = new Set(relevant.map((entry) => entry.datum));
+      const weights = weightEntries.filter((entry) => weightMatches(entry.datum));
+      const metrics = document.createElement("div");
+      metrics.className = "summary-metrics";
+      const workoutDays = document.createElement("span");
+      workoutDays.textContent = days.size + (days.size === 1 ? " Trainingstag" : " Trainingstage");
+      const weightAverage = document.createElement("span");
+      weightAverage.textContent = "Gewicht: " + averageWeight(weights);
+      metrics.append(workoutDays, weightAverage);
+      container.appendChild(metrics);
+      const exercises = aggregateExercises(entries, dateMatches);
+      if (exercises.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty-summary";
+        empty.textContent = "Noch keine Trainingsdaten in diesem Zeitraum.";
+        container.appendChild(empty);
+        return;
+      }
+      const list = document.createElement("ul");
+      list.className = "summary-list";
+      exercises.forEach((exercise) => {
+        const item = document.createElement("li");
+        const name = document.createElement("span");
+        name.className = "summary-name";
+        name.textContent = exercise.name;
+        const value = document.createElement("span");
+        value.className = "summary-value";
+        const setWord = exercise.sets === 1 ? "Satz" : "Sätze";
+        value.textContent = exercise.sets + " " + setWord + " · " + formatQuantity(exercise.sum, exercise.unit);
+        item.append(name, value);
+        list.appendChild(item);
+      });
+      container.appendChild(list);
+    }
+
+    function renderSummaries() {
+      const year = viewMonth.getFullYear();
+      const month = String(viewMonth.getMonth() + 1).padStart(2, "0");
+      const monthKey = year + "-" + month;
+      $("monthSummaryTitle").textContent = viewMonth.toLocaleDateString("de-DE", { month: "long", year: "numeric" });
+      $("yearSummaryTitle").textContent = String(year);
+      renderSummary($("monthSummary"), trainingEntries, (date) => date.slice(0, 7) === monthKey, (date) => date.slice(0, 7) === monthKey);
+      renderSummary($("yearSummary"), trainingEntries, (date) => date.slice(0, 4) === String(year), (date) => date.slice(0, 4) === String(year));
+    }
+
+    function renderTrainingHistory() {
+      const list = $("trainingHistory");
+      list.replaceChildren();
+      const entries = [...trainingEntries].filter((entry) => entry.uebungen.length > 0).sort((a, b) => b.datum.localeCompare(a.datum)).slice(0, 20);
+      if (entries.length === 0) {
+        const item = document.createElement("li");
+        item.textContent = "Noch keine Trainingstage gespeichert.";
+        list.appendChild(item);
+        return;
+      }
+      entries.forEach((entry) => {
+        const item = document.createElement("li");
+        const button = document.createElement("button");
+        button.type = "button";
+        const date = document.createElement("span");
+        date.className = "history-date";
+        date.textContent = displayDate(entry.datum);
+        const details = document.createElement("span");
+        details.textContent = entry.uebungen.map((raw) => normalizeExercise(raw).name).join(", ");
+        button.append(date, details);
+        button.addEventListener("click", () => {
+          selectedDate = entry.datum;
+          $("selectedDate").value = selectedDate;
+          viewMonth = new Date(parseISO(selectedDate).getFullYear(), parseISO(selectedDate).getMonth(), 1);
+          loadSelectedDate();
+          renderCalendar();
+          renderSummaries();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        item.appendChild(button);
+        list.appendChild(item);
+      });
+    }
+
+    $("selectedDate").value = selectedDate;
+    $("selectedDate").addEventListener("change", () => {
+      selectedDate = $("selectedDate").value || localISO(new Date());
+      const date = parseISO(selectedDate);
+      viewMonth = new Date(date.getFullYear(), date.getMonth(), 1);
+      loadSelectedDate();
+      renderCalendar();
+      renderSummaries();
+    });
+
+    $("todayButton").addEventListener("click", () => {
+      selectedDate = localISO(new Date());
+      $("selectedDate").value = selectedDate;
+      viewMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+      loadSelectedDate();
+      renderCalendar();
+      renderSummaries();
+    });
+
+    $("previousMonth").addEventListener("click", () => {
+      viewMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth() - 1, 1);
+      renderCalendar();
+      renderSummaries();
+    });
+    $("nextMonth").addEventListener("click", () => {
+      viewMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 1);
+      renderCalendar();
+      renderSummaries();
+    });
+
+    $("saveWeightButton").addEventListener("click", saveWeight);
+    $("weightInput").addEventListener("keydown", (event) => { if (event.key === "Enter") saveWeight(); });
+    $("addPushupsButton").addEventListener("click", () => addSet(state.pushups, $("pushupsInput"), $("pushupsList"), $("pushupsTotal"), "Liegestütze", "Wiederholungen"));
+    $("pushupsInput").addEventListener("keydown", (event) => { if (event.key === "Enter") $("addPushupsButton").click(); });
+    $("addSquatsButton").addEventListener("click", () => addSet(state.squats, $("squatsInput"), $("squatsList"), $("squatsTotal"), "Kniebeugen", "Wiederholungen"));
+    $("squatsInput").addEventListener("keydown", (event) => { if (event.key === "Enter") $("addSquatsButton").click(); });
+    $("addPlankButton").addEventListener("click", () => addSet(state.plank, $("plankInput"), $("plankList"), $("plankTotal"), "Unterarmplank", "Sekunden"));
+    $("plankInput").addEventListener("keydown", (event) => { if (event.key === "Enter") $("addPlankButton").click(); });
+    $("addCustomExerciseButton").addEventListener("click", addCustomExercise);
+    $("customName").addEventListener("keydown", (event) => { if (event.key === "Enter") addCustomExercise(); });
+    $("saveTrainingButton").addEventListener("click", saveTraining);
+
+    loadSelectedDate();
+    renderCalendar();
+    renderSummaries();
+    renderTrainingHistory();
+  </script>
 </body>
 </html>
