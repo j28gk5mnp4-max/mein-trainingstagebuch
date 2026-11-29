@@ -552,7 +552,7 @@
       selectedDate = $("selectedDate").value || localISO(new Date());
       $("selectedDateLabel").textContent = displayDate(selectedDate, { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
       const weight = [...weightEntries].reverse().find((entry) => entry.datum === selectedDate);
-      $("weightInput").value = weight ? String(weight.gewicht).replace(".", ",") : "";
+      $("weightInput").value = weight ? String(weight.gewicht) : "";
 
       const savedExercises = exerciseValuesForDate(selectedDate);
       setValues(state.pushups, (findExercise(savedExercises, "Liegestütze") || { werte: [] }).werte);
@@ -581,7 +581,7 @@
       weightEntries.push({ datum: selectedDate, gewicht: weight });
       weightEntries.sort((a, b) => a.datum.localeCompare(b.datum));
       localStorage.setItem(WEIGHT_KEY, JSON.stringify(weightEntries));
-      $("weightInput").value = String(weight).replace(".", ",");
+      $("weightInput").value = String(weight);
       $("weightStatus").textContent = "Gewicht für " + displayDate(selectedDate) + " gespeichert.";
       renderCalendar();
       renderWeekAverage();
