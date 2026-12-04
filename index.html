@@ -847,6 +847,35 @@ details.weight-card[open] {
 :root[data-theme="rainbow"] #bottom-nav [aria-current="page"]::after { background:var(--rainbow); }
 @media(max-width:360px) { #overview .weight-line .entry-action span { display:none; } #overview .weight-line .entry-action { width:44px; flex-basis:44px; } #overview .accordion > details > summary { padding-inline:10px; gap:10px; } }
 
+
+/* TrainLog 2.0 – Eingabefelder und Statistik-Details */
+/* iOS Safari zoomt bei Textfeldern mit kleinerer Schrift beim Fokussieren. */
+input, select, textarea, [contenteditable="true"] { font-size: max(16px, 1rem) !important; min-width: 0; }
+#overview .exercise-input-row, #overview .weight-input-row { min-width: 0; }
+#overview .exercise-input-row input, #overview .weight-input-row input { max-width: 100%; }
+#stat-metrics .stat-tile { position: relative; min-width: 0; }
+#stat-metrics .stat-tile small { overflow-wrap: anywhere; max-width: 100%; font-weight: 400; }
+#stat-metrics .stat-tile strong { overflow-wrap: anywhere; max-width: 100%; }
+#stat-metrics .stat-interactive { width: 100%; min-height: 83px; padding: 18px 5px 8px; color: var(--ink); }
+#stat-metrics .stat-interactive .stat-info { position: absolute; top: 7px; right: 7px; display: grid; place-items: center; }
+#stat-metrics .stat-info .ico { width: 16px; height: 16px; }
+#stat-metrics .stat-interactive[aria-expanded="true"] { outline: 2px solid var(--accent); outline-offset: -2px; box-shadow: inset 0 0 18px rgba(var(--rgb), .20), 0 0 8px rgba(var(--rgb), .18); }
+#stat-metrics .stat-interactive:active { transform: none; }
+#stat-metrics .stat-breakdown { position: relative; grid-column: 1 / -1; margin-top: 8px; padding: 14px; border: 1px solid var(--accent); background: linear-gradient(155deg, rgba(var(--rgb),.09), transparent 80%), #121c28; display: grid; gap: 13px; }
+#stat-metrics .stat-breakdown::before { content: ''; position: absolute; left: 25%; top: -9px; transform: translateX(-50%); width: 18px; height: 9px; background: var(--accent); clip-path: polygon(0 100%, 50% 0, 100% 100%); }
+#stat-metrics .stat-breakdown[data-kind="time"]::before { left: 75%; }
+.stat-breakdown-head, .stat-breakdown-row, .stat-breakdown-total { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+.stat-breakdown-head h3 { font-size: 1rem; line-height: 1.25; }
+.stat-breakdown-head .icon-button { width: 36px; height: 36px; }
+.stat-breakdown-item { display: grid; gap: 5px; }
+.stat-breakdown-row span { overflow-wrap: anywhere; min-width: 0; }
+.stat-breakdown-row strong, .stat-breakdown-total strong { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+.stat-breakdown-item .track { height: 9px; }
+.stat-breakdown-total { border-top: 1px solid rgba(var(--rgb), .30); padding-top: 12px; font-weight: 700; }
+.stat-breakdown-total strong { color: var(--accent); font-size: 1.15rem; }
+.stat-breakdown .stat-close { width: 100%; min-height: 42px; color: var(--accent); border-color: rgba(var(--rgb),.55); background: transparent; }
+:root[data-theme="rainbow"] #stat-metrics .stat-breakdown .track i { background: var(--rainbow); }
+
 </style>
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
 </head>
@@ -1145,12 +1174,13 @@ const overviewTotal = (n, unit) => unit === 'Sekunden'
 const statsValue = (n, unit) => unit === 'Sekunden' ? num(n) + ' Sek.' : num(n);
 const yearStart = day => day.slice(0, 4) + '-01-01';
 
-let selected = demo ? DEMO_DAY : today();
-let observedToday = today();
+let selected = today();
+let observedToday = selected;
 let calendarMonth = monthStart(selected);
 let calendarSelection = selected;
 let periodAnchor = selected;
 let period = 'week';
+let activeStatDetail = '';
 let page = 'overview';
 let backPage = 'overview';
 let statKey = key(fixed[0]);
@@ -1209,6 +1239,7 @@ function showPage(next) {
     backPage = page;
   }
   const [id, glyph, title] = pages.find(([id]) => id === next);
+  if (page !== id && id === 'stats') activeStatDetail = '';
   page = id;
   for (const [section] of pages) $(section).hidden = section !== id;
   $('header-icon').classList.toggle('trainlog-logo', id === 'overview');
@@ -1904,6 +1935,92 @@ function tile(label, value, glyph) {
   element.append(E('strong', '', value), E('small', '', label));
   return element;
 }
+// Summen und Detailwerte werden aus denselben gefilterten Trainingsdaten gebildet.
+function statBreakdown(sessions, timed) {
+  const groups = new Map();
+  for (const exercise of sessions) {
+    if ((exercise.einheit === 'Sekunden') !== timed) continue;
+    const value = sum(exercise.werte);
+    if (!(value > 0)) continue;
+    const id = key(exercise);
+    const item = groups.get(id) || {name: exerciseTitle(exercise), value: 0};
+    item.value += value;
+    groups.set(id, item);
+  }
+  return [...groups.values()].sort((a, b) => b.value - a.value || a.name.localeCompare(b.name, 'de'));
+}
+function statDurationText(value) {
+  const seconds = Math.round(value);
+  const minutes = Math.floor(seconds / 60);
+  const rest = seconds % 60;
+  return num(minutes) + (minutes === 1 ? ' Minute' : ' Minuten') + ' und ' + num(rest) + (rest === 1 ? ' Sekunde' : ' Sekunden');
+}
+function renderStatMetrics(sessions, dayCount, average, reps, seconds, focusTarget = '') {
+  const root = $('stat-metrics');
+  function toggle(kind) {
+    activeStatDetail = activeStatDetail === kind ? '' : kind;
+    renderStatMetrics(sessions, dayCount, average, reps, seconds, kind);
+  }
+  function metric(kind, label, value, glyph) {
+    const control = button('', () => toggle(kind), 'panel stat-tile stat-interactive');
+    control.dataset.detail = kind;
+    const expanded = activeStatDetail === kind;
+    control.setAttribute('aria-expanded', String(expanded));
+    if (expanded) control.setAttribute('aria-controls', 'stat-breakdown');
+    control.setAttribute('aria-label', label + ': ' + value + (expanded ? ', Details schließen' : ', Details anzeigen'));
+    const info = E('span', 'stat-info');
+    info.append(icon(expanded ? 'up' : 'info'));
+    control.append(info, icon(glyph), E('strong', '', value), E('small', '', label));
+    return control;
+  }
+  root.replaceChildren(
+    metric('reps', 'Gesamtwiederholungen', num(reps), 'dumbbell'),
+    metric('time', 'Gesamtzeit', num(seconds) + ' Sek.', 'timer')
+  );
+  if (!activeStatDetail) {
+    root.append(tile('Trainingstage', num(dayCount), 'calendar'), tile('Ø Körpergewicht', kg(average), 'scale'));
+  } else {
+    const timed = activeStatDetail === 'time';
+    const total = timed ? seconds : reps;
+    const rows = statBreakdown(sessions, timed);
+    const panel = E('section', 'panel stat-breakdown');
+    panel.id = 'stat-breakdown';
+    panel.dataset.kind = activeStatDetail;
+    panel.setAttribute('aria-labelledby', 'stat-breakdown-title');
+    const heading = E('div', 'stat-breakdown-head');
+    const title = E('h3', '', timed ? 'Zeitbasierte Übungen' : 'Gesamtwiederholungen');
+    title.id = 'stat-breakdown-title';
+    const close = () => { const kind = activeStatDetail; activeStatDetail = ''; renderStatMetrics(sessions, dayCount, average, reps, seconds, kind); };
+    const x = button('', close, 'icon-button');
+    x.setAttribute('aria-label', 'Details schließen');
+    x.append(icon('close'));
+    heading.append(title, x);
+    panel.append(heading);
+    if (!rows.length) panel.append(E('p', 'no-data', timed ? 'Keine zeitbasierten Übungen im Zeitraum.' : 'Keine Wiederholungen im Zeitraum.'));
+    for (const item of rows) {
+      const share = total > 0 ? item.value / total * 100 : 0;
+      const line = E('div', 'stat-breakdown-item');
+      const row = E('div', 'stat-breakdown-row');
+      row.append(E('span', '', item.name), E('strong', '', num(item.value) + (timed ? ' Sek.' : '')));
+      const track = E('span', 'track');
+      track.setAttribute('aria-hidden', 'true');
+      const bar = E('i');
+      bar.style.width = Math.min(100, Math.max(0, share)) + '%';
+      track.append(bar);
+      const percent = share.toLocaleString('de-DE', {maximumFractionDigits: 1}) + ' % der Gesamtleistung';
+      line.append(row, track, E('small', '', percent));
+      panel.append(line);
+    }
+    const footer = E('div', 'stat-breakdown-total');
+    footer.append(E('span', '', 'Gesamtsumme'), E('strong', '', num(total) + (timed ? ' Sek.' : '')));
+    panel.append(footer);
+    if (timed) panel.append(E('small', '', 'Entspricht ' + statDurationText(total)));
+    panel.append(button('Schließen', close, 'stat-close'));
+    root.append(panel);
+  }
+  if (focusTarget) root.querySelector('[data-detail="' + focusTarget + '"]')?.focus({preventScroll: true});
+}
+
 function activityChart(daily, start, end) {
   const records = new Map(daily.map(day => [day.datum, day.uebungen.reduce((n, x) => n + x.werte.length, 0)]));
   const columns = [];
@@ -1964,12 +2081,7 @@ function renderStats() {
   const seconds = sum(sessions.filter(x => x.einheit === 'Sekunden').map(x => sum(x.werte)));
   const selectedWeights = [...new Map(weights().filter(w => w.datum >= start && w.datum <= end).map(w => [w.datum, w.gewicht]))].sort(([a], [b]) => a.localeCompare(b));
   const average = selectedWeights.length ? sum(selectedWeights.map(([, value]) => value)) / selectedWeights.length : NaN;
-  $('stat-metrics').replaceChildren(
-    tile('Trainingstage', num(daily.length), 'calendar'),
-    tile('Gesamtwiederholungen', num(reps), 'dumbbell'),
-    tile('Gesamtzeit', num(seconds) + ' Sek.', 'timer'),
-    tile('Ø Körpergewicht', kg(average), 'scale')
-  );
+  renderStatMetrics(sessions, daily.length, average, reps, seconds);
   $('training-chart').replaceChildren(activityChart(daily, start, end));
   const byDate = new Map(selectedWeights);
   const points = period === 'week'
@@ -2398,6 +2510,9 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) rollover();
 });
 window.addEventListener('focus', rollover);
+window.addEventListener('pageshow', event => {
+  if (event.persisted) rollover();
+});
 updateThemeColors();
 showPage('overview');
 if (blocked) note(storageError);
