@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Mein Trainingstagebuch",
-  "short_name": "Trainingstagebuch",
+    "name": "TrainLog",
+  "short_name": "TrainLog",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
