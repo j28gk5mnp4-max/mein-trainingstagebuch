@@ -1,13 +1,13 @@
 {
   "id": "./",
-    "name": "TrainLog",
+  "name": "TrainLog",
   "short_name": "TrainLog",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f6f9ff",
-  "theme_color": "#142d50",
+  "background_color": "#090e15",
+  "theme_color": "#090e15",
   "icons": [
     {
       "src": "icon-192.png",
