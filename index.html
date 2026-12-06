@@ -957,7 +957,14 @@ body.tl-body-scene{background-image:linear-gradient(180deg,#07101bc9,#070c13f7 5
 :root.tl-gradient .tl-menu-row .ico:first-child,:root.tl-gradient .tl-setting-row .ico:first-child {color:var(--accent)}
 
 </style>
-<style id="trainlog21-correction">#menuToggle{order:10!important;margin:0 0 0 auto!important;min-width:44px!important;width:44px!important;padding:0!important;color:var(--ink)!important}#menuToggle .ico{width:24px!important;height:24px!important}#menu #close-menu{left:auto!important;right:12px!important}.tf-line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:5px 0}.tf-line strong{text-align:right;overflow-wrap:anywhere}.tf-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tf-actions>*{flex:1;min-width:0}.tf-actions input{width:100%}.tf-clock{font-size:clamp(2rem,10vw,3.8rem);font-variant-numeric:tabular-nums;text-align:center;color:var(--accent);font-weight:750}.tf-progress{width:100%;height:12px;accent-color:var(--accent)}.tf-note{display:grid;text-align:left;gap:4px;padding:10px;overflow-wrap:anywhere;white-space:pre-wrap}.tf-note span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.tf-heat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.tf-heat .tf-heat-day{min-width:0;min-height:32px;padding:2px;font-size:.72rem;color:white}.tf-record-toast{position:fixed;z-index:9999;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(90%,420px);padding:16px;background:#102234;color:#fff;border:2px solid var(--accent);border-radius:16px;text-align:center;animation:tf-celebrate .4s ease-out}@keyframes tf-celebrate{from{opacity:0;transform:translate(-50%,-20px) scale(.9)}to{opacity:1;transform:translate(-50%,0) scale(1)}}body.tl-body-scene .mountains{background-image:var(--tl-scene)!important;background-position:center!important;background-size:cover!important;opacity:1!important;mask-image:linear-gradient(#000 65%,transparent)!important;-webkit-mask-image:linear-gradient(#000 65%,transparent)!important}.tl-scene-img{aspect-ratio:2.7!important;background-size:cover!important}</style></head>
+<style id="trainlog21-correction">#menuToggle{order:10!important;margin:0 0 0 auto!important;min-width:44px!important;width:44px!important;padding:0!important;color:var(--ink)!important}#menuToggle .ico{width:24px!important;height:24px!important}#menu #close-menu{left:auto!important;right:12px!important}.tf-line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:5px 0}.tf-line strong{text-align:right;overflow-wrap:anywhere}.tf-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tf-actions>*{flex:1;min-width:0}.tf-actions input{width:100%}.tf-clock{font-size:clamp(2rem,10vw,3.8rem);font-variant-numeric:tabular-nums;text-align:center;color:var(--accent);font-weight:750}.tf-progress{width:100%;height:12px;accent-color:var(--accent)}.tf-note{display:grid;text-align:left;gap:4px;padding:10px;overflow-wrap:anywhere;white-space:pre-wrap}.tf-note span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.tf-heat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.tf-heat .tf-heat-day{min-width:0;min-height:32px;padding:2px;font-size:.72rem;color:white}.tf-record-toast{position:fixed;z-index:9999;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(90%,420px);padding:16px;background:#102234;color:#fff;border:2px solid var(--accent);border-radius:16px;text-align:center;animation:tf-celebrate .4s ease-out}@keyframes tf-celebrate{from{opacity:0;transform:translate(-50%,-20px) scale(.9)}to{opacity:1;transform:translate(-50%,0) scale(1)}}body.tl-body-scene .mountains{background-image:var(--tl-scene)!important;background-position:center!important;background-size:cover!important;opacity:1!important;mask-image:linear-gradient(#000 65%,transparent)!important;-webkit-mask-image:linear-gradient(#000 65%,transparent)!important}.tl-scene-img{aspect-ratio:2.7!important;background-size:cover!important}</style><style>/* Shared badge ordering controls – monthly and total groups remain fixed. */
+.badge-heading-text{flex:1;min-width:0;display:grid;gap:3px;overflow-wrap:anywhere}
+.badge-order{display:flex;gap:5px;flex-shrink:0;align-items:center}
+.badge-order button{display:grid;place-items:center;min-width:44px;min-height:44px;padding:4px;background:#091322;border:1px solid #3b4e67;color:var(--accent);border-radius:10px}
+.badge-order button:disabled{opacity:.3;cursor:default}
+.badge-order button .ico{width:20px;height:20px}
+  </style>
+</head>
 <body>
   <div id="app">
     <header id="masthead" class="masthead">
@@ -1759,6 +1766,9 @@ function badgeGroups(totals, previous = totals) {
     const id = key(exercise);
     return exercise.active || totals.has(id) || previous.has(id);
   })];
+  // Shared order with Übersicht; inactive exercises with historical badges remain visible.
+  const order = badgeCardOrder();
+  exercises.sort((a,b) => order.indexOf(key(a)) - order.indexOf(key(b)));
   const groups = exercises.map(exercise => {
     const timed = exercise.einheit === 'Sekunden';
     return {
@@ -1874,16 +1884,56 @@ function renderMonthlyBadges(months, earnedMonths) {
   return panel;
 }
 
+// Include weight and all known exercise IDs so reordering badge sections does not
+// reset the position of weight or discard temporarily inactive exercises.
+function badgeCardOrder() {
+  const saved = Array.isArray(prefs.tl21?.cardOrder) ? prefs.tl21.cardOrder : [];
+  return [...new Set([...saved, 'weight', ...allDefs().map(key)])];
+}
+function moveBadgeGroup(groupId, direction, exerciseGroups) {
+  const i = exerciseGroups.findIndex(g => g.id === groupId);
+  const other = exerciseGroups[i + direction];
+  if (i < 0 || !other) return;
+  const order = badgeCardOrder();
+  const a = order.indexOf(groupId), b = order.indexOf(other.id);
+  if (a < 0 || b < 0) return;
+  [order[a], order[b]] = [order[b], order[a]];
+  if (prefUpdate({...prefs, tl21: {...prefs.tl21, cardOrder: order}})) {
+    renderBadges();
+    const panel = [...$('badge-groups').children].find(el => el.dataset.badgeGroup === groupId);
+    const buttons = panel?.querySelectorAll('.badge-order button');
+    const next = buttons?.[direction < 0 ? 0 : 1];
+    if (next && !next.disabled) next.focus({preventScroll:true});
+    else if (buttons) [...buttons].find(b => !b.disabled)?.focus({preventScroll:true});
+  }
+}
 function renderBadges() {
   const {totals, months, earnedMonths} = trainingBadgeTotals();
-  const sections = [];
+  const sections = [renderMonthlyBadges(months, earnedMonths)];
   let count = earnedMonths.size;
-  for (const group of badgeGroups(totals)) {
+  const groups = badgeGroups(totals);
+  const exerciseGroups = groups.filter(g => g.id !== trainingDayKey);
+  for (const group of groups) {
     const total = totals.get(group.id) || 0;
     const panel = E('section', 'panel badge-panel');
     panel.dataset.badgeGroup = group.id;
     const heading = E('header', 'badge-section-head');
-    heading.append(E('h2', '', group.title), E('span', 'badge-current', badgeQuantity(total, group.unit) + ' insgesamt'));
+    const headingText = E('div', 'badge-heading-text');
+    headingText.append(E('h2', '', group.title), E('span', 'badge-current', badgeQuantity(total, group.unit) + ' insgesamt'));
+    heading.append(headingText);
+    if (group.id !== trainingDayKey) {
+      const idx = exerciseGroups.findIndex(g => g.id === group.id);
+      const controls = E('div', 'badge-order');
+      for (const [dir, glyph, label] of [[-1,'tlUp','nach oben'],[1,'down','nach unten']]) {
+        const b = button('', () => moveBadgeGroup(group.id, dir, exerciseGroups));
+        b.append(icon(glyph));
+        b.setAttribute('aria-label', group.title + ' ' + label + ' verschieben');
+        b.title = group.title + ' ' + label + ' verschieben';
+        b.disabled = dir < 0 ? idx === 0 : idx === exerciseGroups.length - 1;
+        controls.append(b);
+      }
+      heading.append(controls);
+    }
     const list = E('ul', 'badge-grid');
     for (const [threshold, finish] of group.milestones) {
       const item = E('li', 'badge-item');
@@ -1901,7 +1951,6 @@ function renderBadges() {
     panel.append(heading, list);
     sections.push(panel);
   }
-  sections.splice(1, 0, renderMonthlyBadges(months, earnedMonths));
   $('badge-count').textContent = count + ' Abzeichen freigeschaltet';
   $('badge-demo').hidden = !demo;
   $('badge-groups').replaceChildren(...sections);
